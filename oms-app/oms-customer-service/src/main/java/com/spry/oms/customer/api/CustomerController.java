@@ -1,6 +1,7 @@
 package com.spry.oms.customer.api;
 
 import com.spry.oms.common.api.ApiResponse;
+import com.spry.oms.common.api.OmsApiPaths;
 import com.spry.oms.customer.service.CustomerService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/customers")
+@RequestMapping(OmsApiPaths.CUSTOMERS)
 public class CustomerController {
     private final CustomerService customerService;
 

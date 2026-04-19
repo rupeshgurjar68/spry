@@ -1,6 +1,7 @@
 package com.spry.oms.notification.api;
 
 import com.spry.oms.common.api.ApiResponse;
+import com.spry.oms.common.api.OmsApiPaths;
 import com.spry.oms.notification.repository.NotificationRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -10,7 +11,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/notifications")
+@RequestMapping(OmsApiPaths.NOTIFICATIONS)
 public class NotificationController {
     private final NotificationRepository notificationRepository;
 

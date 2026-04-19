@@ -13,6 +13,9 @@ public final class CorrelationIdConstants {
     /** MDC key for {@code spring.application.name} (grep-friendly in aggregated logs). */
     public static final String MDC_SERVICE_KEY = "service";
 
+    /** MDC key for trace id (Zipkin / tracing). */
+    public static final String MDC_TRACE_ID_KEY = "traceId";
+
     private CorrelationIdConstants() {
     }
 }

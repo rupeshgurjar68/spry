@@ -1,6 +1,7 @@
 package com.spry.oms.order.api;
 
 import com.spry.oms.common.api.ApiResponse;
+import com.spry.oms.common.api.OmsApiPaths;
 import com.spry.oms.common.api.PagedResponse;
 import com.spry.oms.order.service.OrderService;
 import jakarta.validation.Valid;
@@ -13,7 +14,7 @@ import java.math.BigDecimal;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/orders")
+@RequestMapping(OmsApiPaths.ORDERS)
 public class OrderController {
     private final OrderService orderService;
 

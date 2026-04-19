@@ -1,6 +1,7 @@
 package com.spry.oms.catalog.api;
 
 import com.spry.oms.common.api.ApiResponse;
+import com.spry.oms.common.api.OmsApiPaths;
 import com.spry.oms.catalog.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/books")
+@RequestMapping(OmsApiPaths.BOOKS)
 public class BookController {
     private final BookService bookService;
 

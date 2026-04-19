@@ -1,5 +1,6 @@
 package com.spry.oms.auth.security;
 
+import com.spry.oms.common.security.OmsJwtClaims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +25,7 @@ public class JwtService {
         long now = System.currentTimeMillis();
         return Jwts.builder()
                 .subject(username)
-                .claim("role", role)
+                .claim(OmsJwtClaims.ROLE, role)
                 .issuedAt(new Date(now))
                 .expiration(new Date(now + expirationMs))
                 .signWith(key)

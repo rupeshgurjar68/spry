@@ -4,6 +4,8 @@ import com.spry.oms.auth.domain.AppUser;
 import com.spry.oms.auth.repository.AppUserRepository;
 import com.spry.oms.auth.security.JwtService;
 import com.spry.oms.common.api.ApiResponse;
+import com.spry.oms.common.api.OmsApiPaths;
+import com.spry.oms.common.security.OmsHttpAuth;
 import com.spry.oms.common.exception.ConflictException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/auth")
+@RequestMapping(OmsApiPaths.AUTH)
 public class AuthController {
     private final AuthenticationManager authenticationManager;
     private final JwtService jwtService;
@@ -29,7 +31,7 @@ public class AuthController {
         );
         AppUser user = appUserRepository.findByUsername(req.username()).orElseThrow();
         String token = jwtService.generateToken(user.getUsername(), user.getRole());
-        return ResponseEntity.ok(ApiResponse.ok(new AuthDtos.LoginResponse(token, "Bearer"), "Login successful"));
+        return ResponseEntity.ok(ApiResponse.ok(new AuthDtos.LoginResponse(token, OmsHttpAuth.BEARER_SCHEME), "Login successful"));
     }
 
     @PostMapping("/register")

@@ -1,5 +1,6 @@
 package com.spry.oms.security.starter;
 
+import com.spry.oms.common.error.OmsProblemDetailCodes;
 import com.spry.oms.common.error.OmsProblemDetails;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -26,8 +27,8 @@ public class OmsJwtAuthenticationEntryPoint implements AuthenticationEntryPoint 
             throws IOException {
         String detail = authException != null && authException.getMessage() != null
                 ? authException.getMessage()
-                : "Authentication is required";
+                : OmsProblemDetailCodes.Messages.AUTH_REQUIRED;
         problemDetailResponseWriter.write(response,
-                OmsProblemDetails.create(HttpStatus.UNAUTHORIZED, "unauthorized", detail, request, null));
+                OmsProblemDetails.create(HttpStatus.UNAUTHORIZED, OmsProblemDetailCodes.UNAUTHORIZED, detail, request, null));
     }
 }

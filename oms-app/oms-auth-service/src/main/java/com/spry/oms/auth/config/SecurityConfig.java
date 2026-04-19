@@ -1,5 +1,6 @@
 package com.spry.oms.auth.config;
 
+import com.spry.oms.common.api.OmsPublicEndpointPatterns;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -28,13 +29,13 @@ public class SecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/api/v1/auth/**",
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/v3/api-docs/**",
-                                "/h2-console/**",
-                                "/actuator/**",
-                                "/swagger/**"                                
+                                OmsPublicEndpointPatterns.API_V1_AUTH_ALL,
+                                OmsPublicEndpointPatterns.SWAGGER_UI,
+                                OmsPublicEndpointPatterns.SWAGGER_UI_HTML,
+                                OmsPublicEndpointPatterns.V3_API_DOCS,
+                                OmsPublicEndpointPatterns.H2_CONSOLE,
+                                OmsPublicEndpointPatterns.ACTUATOR,
+                                OmsPublicEndpointPatterns.SWAGGER_ROOT
                         ).permitAll()
                         .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider());

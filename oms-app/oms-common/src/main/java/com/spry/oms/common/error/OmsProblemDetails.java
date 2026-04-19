@@ -23,22 +23,22 @@ public final class OmsProblemDetails {
                                        Map<String, String> fieldErrors) {
         ProblemDetail pd = ProblemDetail.forStatusAndDetail(status, detail);
         pd.setTitle(status.getReasonPhrase());
-        pd.setType(URI.create("urn:spry:oms:problem:" + code));
+        pd.setType(URI.create(OmsProblemTypeUris.forCode(code)));
         if (request != null) {
             pd.setInstance(URI.create(request.getRequestURI()));
         }
-        pd.setProperty("code", code);
-        pd.setProperty("timestamp", Instant.now());
-        String traceId = MDC.get("traceId");
+        pd.setProperty(OmsProblemDetailPropertyKeys.CODE, code);
+        pd.setProperty(OmsProblemDetailPropertyKeys.TIMESTAMP, Instant.now());
+        String traceId = MDC.get(CorrelationIdConstants.MDC_TRACE_ID_KEY);
         if (traceId != null && !traceId.isBlank()) {
-            pd.setProperty("traceId", traceId);
+            pd.setProperty(OmsProblemDetailPropertyKeys.TRACE_ID, traceId);
         }
         String correlationId = MDC.get(CorrelationIdConstants.MDC_CORRELATION_KEY);
         if (correlationId != null && !correlationId.isBlank()) {
-            pd.setProperty("correlationId", correlationId);
+            pd.setProperty(OmsProblemDetailPropertyKeys.CORRELATION_ID, correlationId);
         }
         if (fieldErrors != null && !fieldErrors.isEmpty()) {
-            pd.setProperty("fieldErrors", fieldErrors);
+            pd.setProperty(OmsProblemDetailPropertyKeys.FIELD_ERRORS, fieldErrors);
         }
         return pd;
     }

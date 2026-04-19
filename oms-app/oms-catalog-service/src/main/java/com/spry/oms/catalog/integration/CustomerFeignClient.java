@@ -1,6 +1,7 @@
 package com.spry.oms.catalog.integration;
 
 import com.spry.oms.common.api.ApiResponse;
+import com.spry.oms.common.api.OmsApiPaths;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -9,6 +10,6 @@ import org.springframework.web.bind.annotation.PathVariable;
         fallback = CustomerFeignClientFallback.class)
 public interface CustomerFeignClient {
 
-    @GetMapping("/api/v1/customers/{id}")
+    @GetMapping(OmsApiPaths.CUSTOMER_BY_ID)
     ApiResponse<CustomerSnapshot> getCustomer(@PathVariable("id") Long id);
 }

@@ -1,5 +1,6 @@
 package com.spry.oms.security.starter;
 
+import com.spry.oms.common.api.OmsPublicEndpointPatterns;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,10 +21,10 @@ public class ResourceServerSecurityConfig {
                 .sessionManagement(sm -> sm.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/swagger-ui/**",
-                                "/swagger-ui.html",
-                                "/v3/api-docs/**",
-                                "/actuator/**"
+                                OmsPublicEndpointPatterns.SWAGGER_UI,
+                                OmsPublicEndpointPatterns.SWAGGER_UI_HTML,
+                                OmsPublicEndpointPatterns.V3_API_DOCS,
+                                OmsPublicEndpointPatterns.ACTUATOR
                         ).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(ex -> ex.authenticationEntryPoint(authenticationEntryPoint))

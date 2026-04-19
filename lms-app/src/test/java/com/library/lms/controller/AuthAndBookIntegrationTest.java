@@ -37,7 +37,9 @@ class AuthAndBookIntegrationTest {
     @Test
     void shouldRejectProtectedEndpointWithoutToken() throws Exception {
         mockMvc.perform(get("/api/books"))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.code").value("UNAUTHORIZED"))
+                .andExpect(jsonPath("$.correlationId").exists());
     }
 
     @Test

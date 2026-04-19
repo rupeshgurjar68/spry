@@ -3,6 +3,7 @@ package com.spry.oms.catalog.integration;
 import feign.RequestInterceptor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -14,9 +15,9 @@ public class FeignClientConfig {
         return requestTemplate -> {
             ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
             if (attrs != null) {
-                String auth = attrs.getRequest().getHeader("Authorization");
+                String auth = attrs.getRequest().getHeader(HttpHeaders.AUTHORIZATION);
                 if (auth != null) {
-                    requestTemplate.header("Authorization", auth);
+                    requestTemplate.header(HttpHeaders.AUTHORIZATION, auth);
                 }
             }
         };

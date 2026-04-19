@@ -39,21 +39,21 @@ public class ApiGlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleNotFound(NotFoundException ex, HttpServletRequest request) {
         log.warn("Not found: {} — {}", request.getRequestURI(), ex.getMessage());
         return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(OmsProblemDetails.create(HttpStatus.NOT_FOUND, "resource-not-found", ex.getMessage(), request, null));
+                .body(OmsProblemDetails.create(HttpStatus.NOT_FOUND, OmsProblemDetailCodes.RESOURCE_NOT_FOUND, ex.getMessage(), request, null));
     }
 
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ProblemDetail> handleConflict(ConflictException ex, HttpServletRequest request) {
         log.warn("Conflict: {} — {}", request.getRequestURI(), ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(OmsProblemDetails.create(HttpStatus.CONFLICT, "resource-conflict", ex.getMessage(), request, null));
+                .body(OmsProblemDetails.create(HttpStatus.CONFLICT, OmsProblemDetailCodes.RESOURCE_CONFLICT, ex.getMessage(), request, null));
     }
 
     @ExceptionHandler(ServiceUnavailableException.class)
     public ResponseEntity<ProblemDetail> handleUnavailable(ServiceUnavailableException ex, HttpServletRequest request) {
         log.warn("Service unavailable: {} — {}", request.getRequestURI(), ex.getMessage());
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
-                .body(OmsProblemDetails.create(HttpStatus.SERVICE_UNAVAILABLE, "dependency-unavailable", ex.getMessage(), request, null));
+                .body(OmsProblemDetails.create(HttpStatus.SERVICE_UNAVAILABLE, OmsProblemDetailCodes.DEPENDENCY_UNAVAILABLE, ex.getMessage(), request, null));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -61,7 +61,8 @@ public class ApiGlobalExceptionHandler {
         Map<String, String> fieldErrors = ex.getBindingResult().getFieldErrors().stream()
                 .collect(Collectors.toMap(FieldError::getField, FieldError::getDefaultMessage, (a, b) -> a, LinkedHashMap::new));
         log.warn("Validation failed {} — {}", request.getRequestURI(), fieldErrors);
-        ProblemDetail pd = OmsProblemDetails.create(HttpStatus.BAD_REQUEST, "validation-failed", "Request validation failed", request, fieldErrors);
+        ProblemDetail pd = OmsProblemDetails.create(HttpStatus.BAD_REQUEST, OmsProblemDetailCodes.VALIDATION_FAILED,
+                OmsProblemDetailCodes.Messages.VALIDATION_FAILED, request, fieldErrors);
         return ResponseEntity.badRequest().body(pd);
     }
 
@@ -69,21 +70,22 @@ public class ApiGlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleConstraint(ConstraintViolationException ex, HttpServletRequest request) {
         log.warn("Constraint violation: {} — {}", request.getRequestURI(), ex.getMessage());
         return ResponseEntity.badRequest()
-                .body(OmsProblemDetails.create(HttpStatus.BAD_REQUEST, "constraint-violation", ex.getMessage(), request, null));
+                .body(OmsProblemDetails.create(HttpStatus.BAD_REQUEST, OmsProblemDetailCodes.CONSTRAINT_VIOLATION, ex.getMessage(), request, null));
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ProblemDetail> handleUnreadable(HttpMessageNotReadableException ex, HttpServletRequest request) {
         log.warn("Malformed JSON: {} — {}", request.getRequestURI(), ex.getMessage());
         return ResponseEntity.badRequest()
-                .body(OmsProblemDetails.create(HttpStatus.BAD_REQUEST, "malformed-json", "Malformed or unreadable request body", request, null));
+                .body(OmsProblemDetails.create(HttpStatus.BAD_REQUEST, OmsProblemDetailCodes.MALFORMED_JSON,
+                        OmsProblemDetailCodes.Messages.MALFORMED_JSON, request, null));
     }
 
     @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
     public ResponseEntity<ProblemDetail> handleBadRequest(Exception ex, HttpServletRequest request) {
         log.warn("Bad request: {} — {}", request.getRequestURI(), ex.getMessage());
         return ResponseEntity.badRequest()
-                .body(OmsProblemDetails.create(HttpStatus.BAD_REQUEST, "bad-request", ex.getMessage(), request, null));
+                .body(OmsProblemDetails.create(HttpStatus.BAD_REQUEST, OmsProblemDetailCodes.BAD_REQUEST, ex.getMessage(), request, null));
     }
 
     /**
@@ -93,11 +95,11 @@ public class ApiGlobalExceptionHandler {
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ProblemDetail> handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
         log.warn("Authentication failed: {} — {}", request.getRequestURI(), ex.getMessage());
-        String detail = ex.getMessage() != null ? ex.getMessage() : "Authentication failed";
+        String detail = ex.getMessage() != null ? ex.getMessage() : OmsProblemDetailCodes.Messages.AUTHENTICATION_FAILED;
         if (ex instanceof BadCredentialsException) {
-            detail = "Invalid username or password";
+            detail = OmsProblemDetailCodes.Messages.INVALID_CREDENTIALS;
         }
-        String code = ex instanceof BadCredentialsException ? "invalid-credentials" : "authentication-failed";
+        String code = ex instanceof BadCredentialsException ? OmsProblemDetailCodes.INVALID_CREDENTIALS : OmsProblemDetailCodes.AUTHENTICATION_FAILED;
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(OmsProblemDetails.create(HttpStatus.UNAUTHORIZED, code, detail, request, null));
     }
@@ -106,27 +108,30 @@ public class ApiGlobalExceptionHandler {
     public ResponseEntity<ProblemDetail> handleOptimisticLock(OptimisticLockException ex, HttpServletRequest request) {
         log.warn("Optimistic lock: {} — {}", request.getRequestURI(), ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(OmsProblemDetails.create(HttpStatus.CONFLICT, "concurrent-update", "Concurrent update detected; retry the operation", request, null));
+                .body(OmsProblemDetails.create(HttpStatus.CONFLICT, OmsProblemDetailCodes.CONCURRENT_UPDATE,
+                        OmsProblemDetailCodes.Messages.CONCURRENT_UPDATE, request, null));
     }
 
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ProblemDetail> handleBusinessRule(IllegalStateException ex, HttpServletRequest request) {
         log.warn("Business rule: {} — {}", request.getRequestURI(), ex.getMessage());
         return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
-                .body(OmsProblemDetails.create(HttpStatus.UNPROCESSABLE_ENTITY, "business-rule", ex.getMessage(), request, null));
+                .body(OmsProblemDetails.create(HttpStatus.UNPROCESSABLE_ENTITY, OmsProblemDetailCodes.BUSINESS_RULE, ex.getMessage(), request, null));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ProblemDetail> handleDataIntegrity(DataIntegrityViolationException ex, HttpServletRequest request) {
         log.warn("Data integrity: {} — {}", request.getRequestURI(), ex.getMessage());
         return ResponseEntity.status(HttpStatus.CONFLICT)
-                .body(OmsProblemDetails.create(HttpStatus.CONFLICT, "data-integrity", "Data constraint violated", request, null));
+                .body(OmsProblemDetails.create(HttpStatus.CONFLICT, OmsProblemDetailCodes.DATA_INTEGRITY,
+                        OmsProblemDetailCodes.Messages.DATA_INTEGRITY, request, null));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ProblemDetail> handleGeneric(Exception ex, HttpServletRequest request) {
         log.error("Unhandled error: {}", request.getRequestURI(), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(OmsProblemDetails.create(HttpStatus.INTERNAL_SERVER_ERROR, "internal-error", "An unexpected error occurred", request, null));
+                .body(OmsProblemDetails.create(HttpStatus.INTERNAL_SERVER_ERROR, OmsProblemDetailCodes.INTERNAL_ERROR,
+                        OmsProblemDetailCodes.Messages.INTERNAL_ERROR, request, null));
     }
 }
