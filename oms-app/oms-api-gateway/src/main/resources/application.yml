@@ -1,0 +1,130 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cache:
+    type: caffeine
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 15s
+      default-filters:
+        - name: Retry
+          args:
+            retries: 2
+            statuses: BAD_GATEWAY,GATEWAY_TIMEOUT,INTERNAL_SERVER_ERROR,SERVICE_UNAVAILABLE
+            methods: GET,HEAD
+      routes:
+        # Proxied Swagger / OpenAPI per downstream (must be before generic API routes when paths overlap)
+        - id: swagger-auth
+          uri: lb://auth-service
+          predicates:
+            - Path=/swagger/auth/**
+          filters:
+            - RewritePath=/swagger/auth/(?<path>.*), /$\{path}
+        - id: swagger-customer
+          uri: lb://customer-service
+          predicates:
+            - Path=/swagger/customer/**
+          filters:
+            - RewritePath=/swagger/customer/(?<path>.*), /$\{path}
+        - id: swagger-order
+          uri: lb://order-service
+          predicates:
+            - Path=/swagger/order/**
+          filters:
+            - RewritePath=/swagger/order/(?<path>.*), /$\{path}
+        - id: swagger-catalog
+          uri: lb://catalog-service
+          predicates:
+            - Path=/swagger/catalog/**
+          filters:
+            - RewritePath=/swagger/catalog/(?<path>.*), /$\{path}
+        - id: swagger-notification
+          uri: lb://notification-service
+          predicates:
+            - Path=/swagger/notification/**
+          filters:
+            - RewritePath=/swagger/notification/(?<path>.*), /$\{path}
+        - id: auth-service
+          uri: lb://auth-service
+          predicates:
+            - Path=/api/v1/auth/**
+        - id: customer-service
+          uri: lb://customer-service
+          predicates:
+            - Path=/api/v1/customers/**
+        - id: order-service
+          uri: lb://order-service
+          predicates:
+            - Path=/api/v1/orders/**
+        - id: catalog-service
+          uri: lb://catalog-service
+          predicates:
+            - Path=/api/v1/books/**
+        - id: notification-service
+          uri: lb://notification-service
+          predicates:
+            - Path=/api/v1/notifications/**
+    loadbalancer:
+      cache:
+        caffeine:
+          spec: maximumSize=512,expireAfterWrite=15s
+
+eureka:
+  client:
+    service-url:
+      # Docker: set EUREKA_SERVER_URL=http://discovery-server:8761/eureka/ (plain env binds reliably; EUREKA_CLIENT_* map keys often do not)
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+    register-with-eureka: true
+    fetch-registry: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+      probes:
+        enabled: true
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
+  tracing:
+    sampling:
+      probability: ${TRACING_SAMPLE_PROBABILITY:1.0}
+  zipkin:
+    tracing:
+      endpoint: ${ZIPKIN_ENDPOINT:http://localhost:9411/api/v2/spans}
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    # Use /swagger-ui/index.html so static assets live under /swagger-ui/webjars/** — /swagger-ui.html + top-level /webjars/** causes a redirect loop in browsers.
+    path: /swagger-ui/index.html
+    urls:
+      - name: auth-service
+        url: /swagger/auth/v3/api-docs
+      - name: customer-service
+        url: /swagger/customer/v3/api-docs
+      - name: order-service
+        url: /swagger/order/v3/api-docs
+      - name: catalog-service
+        url: /swagger/catalog/v3/api-docs
+      - name: notification-service
+        url: /swagger/notification/v3/api-docs
+
+logging:
+  pattern:
+    console: "%d{ISO8601} %5p [%t] svc=api-gateway trace=%X{traceId:-} span=%X{spanId:-} corr=%X{correlationId:-} %logger - %m%n"

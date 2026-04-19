@@ -1,0 +1,2 @@
+com.spry.oms.common.logging.OmsDistributedLoggingAutoConfiguration
+com.spry.oms.common.logging.OmsFeignCorrelationAutoConfiguration
